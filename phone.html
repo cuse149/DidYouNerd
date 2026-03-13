@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Did You Nerd? — Controller</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0a0a1a; color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+
+  /* ── JOIN ── */
+  #screen-join {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 20px; width: 100%; max-width: 360px; text-align: center;
+  }
+  .logo { font-size: 36px; font-weight: 900;
+    background: linear-gradient(90deg,#ff4466,#ffcc00,#00ff88,#aa44ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+  }
+  .input-field {
+    width: 100%; background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.2); border-radius: 14px;
+    padding: 16px 20px; color: #fff; font-size: 18px; outline: none;
+    text-align: center; letter-spacing: 3px; text-transform: uppercase;
+    transition: border-color .2s;
+  }
+  .input-field::placeholder { color: #555; letter-spacing: 1px; text-transform: none; }
+  .input-field:focus { border-color: #aa44ff; }
+  .name-field { letter-spacing: 1px; text-transform: none; }
+  .btn-primary {
+    width: 100%; background: linear-gradient(135deg,#ff4466,#aa44ff);
+    border: none; border-radius: 14px; padding: 18px;
+    color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    transition: transform .15s, opacity .15s;
+    letter-spacing: 1px;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.5; cursor: default; }
+  .avatar-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; width: 100%;
+  }
+  .avatar-btn {
+    background: rgba(255,255,255,0.06); border: 2px solid transparent;
+    border-radius: 12px; padding: 12px; font-size: 28px; cursor: pointer;
+    text-align: center; transition: all .15s;
+  }
+  .avatar-btn.selected {
+    border-color: #aa44ff; background: rgba(170,68,255,0.2);
+    transform: scale(1.1);
+  }
+  .section-label { color: #666; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; width: 100%; text-align: left; }
+  .error-msg { color: #ff4466; font-size: 14px; min-height: 20px; }
+
+  /* ── WAITING ── */
+  #screen-waiting {
+    display: none; flex-direction: column; align-items: center;
+    gap: 20px; text-align: center;
+  }
+  .waiting-avatar { font-size: 72px; }
+  .waiting-name { font-size: 28px; font-weight: 700; }
+  .waiting-text { color: #888; font-size: 16px; line-height: 1.6; }
+  .pulse-ring {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 3px solid #aa44ff; animation: pulseRing 1.5s ease-in-out infinite;
+  }
+  @keyframes pulseRing { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.2);opacity:1} }
+
+  /* ── ROUND INTRO ── */
+  #screen-round-intro {
+    display: none; flex-direction: column; align-items: center;
+    gap: 16px; text-align: center;
+  }
+  .mg-icon-big { font-size: 80px; animation: bounce .6s ease infinite alternate; }
+  .mg-name-big { font-size: 28px; font-weight: 900; }
+  .mg-desc { color: #aaa; font-size: 15px; max-width: 280px; line-height: 1.5; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-10px)} }
+
+  /* ── QUESTION / ANSWER ── */
+  #screen-question {
+    display: none; flex-direction: column;
+    width: 100%; max-width: 420px; gap: 14px;
+  }
+  .q-info {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .q-badge {
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 4px 12px; border-radius: 20px;
+    background: rgba(255,255,255,0.08); color: #aaa;
+  }
+  .timer-bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .timer-fill { height: 100%; border-radius: 3px; transition: width 1s linear, background .3s; }
+  .q-text-phone {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 600;
+    line-height: 1.5; text-align: center; min-height: 80px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .emoji-q { font-size: 32px; letter-spacing: 6px; }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    width: 100%; background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 14px; padding: 16px 18px;
+    color: #fff; font-size: 16px; font-weight: 600;
+    cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 12px;
+    transition: all .15s; -webkit-tap-highlight-color: transparent;
+  }
+  .option-btn:active:not(:disabled) { transform: scale(0.98); }
+  .option-btn.selected-correct { background: rgba(0,255,136,0.2); border-color: #00ff88; color: #00ff88; }
+  .option-btn.selected-wrong { background: rgba(255,68,102,0.2); border-color: #ff4466; color: #ff4466; }
+  .option-btn.reveal-correct { background: rgba(0,255,136,0.1); border-color: rgba(0,255,136,0.4); color: rgba(0,255,136,0.8); }
+  .option-btn.reveal-wrong { opacity: 0.35; }
+  .option-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+    background: rgba(255,255,255,0.1); display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 800;
+  }
+  .first-badge {
+    background: rgba(255,204,0,0.2); border: 1px solid #ffcc00;
+    color: #ffcc00; border-radius: 20px; padding: 3px 10px;
+    font-size: 12px; font-weight: 700; text-align: center; margin-top: 4px;
+  }
+
+  /* ── AUDIO PLAYER ── */
+  .audio-player-phone {
+    background: rgba(68,255,153,0.08); border: 1px solid rgba(68,255,153,0.25);
+    border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .play-btn-phone {
+    width: 56px; height: 56px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg,#8844ff,#44ff99);
+    color: #000; font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto; transition: transform .15s;
+  }
+  .play-btn-phone:active { transform: scale(0.92); }
+  .prog-bar-phone { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; }
+  .prog-fill-phone { height: 100%; background: linear-gradient(90deg,#44ff99,#00ccff); border-radius: 3px; transition: width .1s; }
+  .hint-phone { color: #888; font-size: 13px; text-align: center; }
+
+  /* ── WAITING ANSWER ── */
+  #screen-waiting-answer {
+    display: none; flex-direction: column; align-items: center;
+    gap: 16px; text-align: center;
+  }
+  .answered-icon { font-size: 60px; }
+
+  /* ── LEADERBOARD PHONE ── */
+  #screen-leaderboard {
+    display: none; flex-direction: column;
+    width: 100%; max-width: 360px; gap: 12px;
+  }
+  .lb-phone-title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .lb-phone-row {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .lb-phone-row.me { border-color: #aa44ff; background: rgba(170,68,255,0.15); }
+  .lb-phone-row.eliminated { opacity: 0.3; filter: grayscale(1); }
+  .lb-phone-pos { font-size: 18px; font-weight: 900; min-width: 28px; color: #888; }
+  .lb-phone-name { flex: 1; font-size: 15px; font-weight: 600; }
+  .lb-phone-score { font-size: 18px; font-weight: 900; color: #ffcc00; }
+
+  /* ── ELIMINATED ── */
+  #screen-eliminated {
+    display: none; flex-direction: column; align-items: center;
+    gap: 16px; text-align: center;
+  }
+  .eliminated-icon { font-size: 80px; }
+  .eliminated-title { font-size: 28px; font-weight: 900; color: #ff4466; }
+  .eliminated-sub { color: #888; font-size: 16px; }
+
+  /* ── WINNER ── */
+  #screen-winner-phone {
+    display: none; flex-direction: column; align-items: center;
+    gap: 16px; text-align: center;
+  }
+
+  .score-display {
+    background: rgba(255,204,0,0.15); border: 1px solid rgba(255,204,0,0.4);
+    border-radius: 14px; padding: 12px 20px; text-align: center;
+  }
+  .score-num { font-size: 36px; font-weight: 900; color: #ffcc00; }
+  .score-label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<!-- JOIN -->
+<div id="screen-join">
+  <div class="logo">DID YOU NERD?</div>
+  <p style="color:#888;font-size:14px">Il party game dei nerd</p>
+
+  <div style="width:100%">
+    <div class="section-label" style="margin-bottom:8px">Codice stanza</div>
+    <input class="input-field" id="room-input" maxlength="4" placeholder="es. FUNK" autocomplete="off" autocorrect="off" spellcheck="false"/>
+  </div>
+
+  <div style="width:100%">
+    <div class="section-label" style="margin-bottom:8px">Il tuo nome</div>
+    <input class="input-field name-field" id="name-input" maxlength="16" placeholder="Come ti chiami?" autocomplete="off"/>
+  </div>
+
+  <div style="width:100%">
+    <div class="section-label" style="margin-bottom:10px">Scegli il tuo avatar</div>
+    <div class="avatar-grid" id="avatar-grid"></div>
+  </div>
+
+  <div class="error-msg" id="error-msg"></div>
+  <button class="btn-primary" id="join-btn" onclick="joinRoom()">ENTRA NELLA STANZA</button>
+</div>
+
+<!-- WAITING IN LOBBY -->
+<div id="screen-waiting">
+  <div class="pulse-ring"></div>
+  <div class="waiting-avatar" id="w-avatar">🎮</div>
+  <div class="waiting-name" id="w-name">Nome</div>
+  <div class="waiting-text">Sei nella stanza!<br>Aspetta che l'host avvii il gioco dalla TV.</div>
+  <div class="score-display">
+    <div class="score-label">Il tuo punteggio</div>
+    <div class="score-num" id="w-score">0</div>
+  </div>
+</div>
+
+<!-- ROUND INTRO -->
+<div id="screen-round-intro">
+  <div class="mg-icon-big" id="ri-icon-p">🎮</div>
+  <div style="color:#888;font-size:14px;letter-spacing:3px;text-transform:uppercase" id="ri-round-p">ROUND 1</div>
+  <div class="mg-name-big" id="ri-name-p">Quiz</div>
+  <div class="mg-desc" id="ri-desc-p"></div>
+</div>
+
+<!-- QUESTION -->
+<div id="screen-question">
+  <div class="q-info">
+    <span class="q-badge" id="q-badge-p">ROUND 1</span>
+    <span class="q-badge" id="q-mg-badge" style="color:#aa44ff">📝 QUIZ</span>
+  </div>
+  <div class="timer-bar"><div class="timer-fill" id="p-timer-fill" style="width:100%;background:#00ff88"></div></div>
+  <div id="audio-player-wrap" style="display:none">
+    <div class="audio-player-phone">
+      <div class="hint-phone" id="melody-hint">💡 Suggerimento...</div>
+      <button class="play-btn-phone" id="p-play-btn" onclick="toggleMelody()">▶</button>
+      <div class="prog-bar-phone"><div class="prog-fill-phone" id="p-prog" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="q-text-phone" id="p-q-text"></div>
+  <div class="options-list" id="p-options"></div>
+  <div id="first-badge-wrap"></div>
+</div>
+
+<!-- WAITING FOR OTHER ANSWERS -->
+<div id="screen-waiting-answer">
+  <div class="answered-icon" id="answered-icon">⏳</div>
+  <div style="font-size:20px;font-weight:700" id="answered-text">Risposta inviata!</div>
+  <div style="color:#888;font-size:15px">Aspetta gli altri giocatori...</div>
+  <div class="score-display">
+    <div class="score-label">Punteggio attuale</div>
+    <div class="score-num" id="wa-score">0</div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard">
+  <div class="lb-phone-title" id="lb-p-title">Classifica</div>
+  <div id="lb-phone-list"></div>
+</div>
+
+<!-- ELIMINATED -->
+<div id="screen-eliminated">
+  <div class="eliminated-icon">💀</div>
+  <div class="eliminated-title">Sei eliminato!</div>
+  <div class="eliminated-sub">Meglio fortuna la prossima volta.<br>Puoi comunque guardare il gioco sulla TV!</div>
+  <div class="score-display">
+    <div class="score-label">Punteggio finale</div>
+    <div class="score-num" id="elim-score">0</div>
+  </div>
+</div>
+
+<!-- WINNER PHONE -->
+<div id="screen-winner-phone">
+  <div style="font-size:80px">🏆</div>
+  <div style="font-size:28px;font-weight:900;color:#ffcc00">HAI VINTO!</div>
+  <div style="color:#aaa;font-size:16px">Sei il vero nerd della serata!</div>
+  <div class="score-display">
+    <div class="score-label">Punteggio finale</div>
+    <div class="score-num" id="win-score">0</div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, push }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBS9vxvbWG3aYB0Dm93VMtYNbBP3pGTw5c",
+  authDomain: "did-you-nerd.firebaseapp.com",
+  databaseURL: "https://did-you-nerd-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "did-you-nerd",
+  storageBucket: "did-you-nerd.firebasestorage.app",
+  messagingSenderId: "136252861030",
+  appId: "1:136252861030:web:4152a9e9118f1813a4dba7"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getDatabase(fbApp);
+
+const AVATARS = ['🦊','🐼','🦁','🐸','🦋','🐺','🦄','🐯','🦅','🐙','🦖','🤖','👾','🎃','🦸','🧙'];
+const COLORS = ['#ff4466','#ff8844','#ffcc00','#00ff88','#00ccff','#aa44ff','#ff66aa','#44ffcc'];
+const MELODIES = {
+  mario:{hint:"Platform Nintendo anni 80 — funghi e monete",notes:[[659,150],[659,150],[0,150],[659,150],[0,150],[523,150],[659,150],[0,150],[784,300],[0,300],[392,300]]},
+  tetris:{hint:"Puzzle game russo con blocchi che cadono",notes:[[659,200],[494,100],[523,100],[587,200],[523,100],[494,100],[440,200],[440,100],[523,100],[659,200],[587,100],[523,100],[494,300]]},
+  zelda:{hint:"Avventura fantasy Nintendo con elfo e Triforce",notes:[[392,200],[440,200],[494,200],[523,400],[0,100],[392,200],[440,200],[494,200],[659,400]]},
+  pokemon:{hint:"GDR Nintendo — devi catturarli tutti!",notes:[[587,150],[659,150],[784,150],[880,300],[784,150],[659,150],[587,300],[0,150],[523,150],[587,150],[659,150],[784,400]]},
+  doom:{hint:"Sparatutto anni 90 su Marte contro i demoni",notes:[[220,200],[220,200],[220,200],[175,400],[220,200],[262,400],[220,400]]},
+  finalfantasy:{hint:"RPG giapponese epico con cavalieri e cristalli",notes:[[392,300],[523,300],[659,600],[784,300],[659,150],[523,150],[659,900]]},
+};
+
+// Build avatar grid
+const grid = document.getElementById('avatar-grid');
+let selectedAvatar = AVATARS[0];
+AVATARS.forEach(av=>{
+  const btn = document.createElement('button');
+  btn.className = 'avatar-btn' + (av===selectedAvatar?' selected':'');
+  btn.textContent = av;
+  btn.onclick = ()=>{
+    selectedAvatar = av;
+    document.querySelectorAll('.avatar-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+  };
+  grid.appendChild(btn);
+});
+
+let myPid = null;
+let myRoom = null;
+let myData = {};
+let hasAnswered = false;
+let currentGame = {};
+let audioCtx = null;
+let audioInterval = null;
+let melodyPlaying = false;
+let timerInterval = null;
+let answerStartTime = null;
+
+window.joinRoom = async function(){
+  const code = document.getElementById('room-input').value.trim().toUpperCase();
+  const name = document.getElementById('name-input').value.trim();
+  const err = document.getElementById('error-msg');
+
+  if(!code || code.length !== 4){ err.textContent = 'Inserisci il codice stanza (4 lettere)'; return; }
+  if(!name){ err.textContent = 'Inserisci il tuo nome'; return; }
+
+  err.textContent = '';
+  document.getElementById('join-btn').disabled = true;
+  document.getElementById('join-btn').textContent = 'Connessione...';
+
+  // Check room exists
+  const roomSnap = await get(ref(db,`rooms/${code}`));
+  if(!roomSnap.exists()){
+    err.textContent = 'Stanza non trovata. Controlla il codice.';
+    document.getElementById('join-btn').disabled = false;
+    document.getElementById('join-btn').textContent = 'ENTRA NELLA STANZA';
+    return;
+  }
+
+  // Create player
+  myRoom = code;
+  myPid = 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2,4);
+  const color = COLORS[Math.floor(Math.random()*COLORS.length)];
+  myData = { name, avatar: selectedAvatar, color, score: 0, eliminated: false };
+  await set(ref(db,`rooms/${myRoom}/players/${myPid}`), myData);
+
+  document.getElementById('w-avatar').textContent = selectedAvatar;
+  document.getElementById('w-name').textContent = name;
+  showScreen('waiting');
+
+  // Listen to game state
+  onValue(ref(db,`rooms/${myRoom}/game`), snap=>{
+    const g = snap.val();
+    if(!g) return;
+    currentGame = g;
+    handleGameState(g);
+  });
+
+  // Listen to my player data (score updates, elimination)
+  onValue(ref(db,`rooms/${myRoom}/players/${myPid}`), snap=>{
+    myData = snap.val() || myData;
+    updateScoreDisplays();
+    if(myData.eliminated) showScreen('eliminated');
+  });
+};
+
+function updateScoreDisplays(){
+  const s = myData.score || 0;
+  document.getElementById('w-score').textContent = s;
+  document.getElementById('wa-score').textContent = s;
+  document.getElementById('elim-score').textContent = s;
+  document.getElementById('win-score').textContent = s;
+}
+
+function handleGameState(g){
+  if(myData.eliminated && g.status !== 'finished') return;
+  if(g.status === 'round-intro'){
+    hasAnswered = false;
+    showRoundIntro(g);
+  } else if(g.status === 'question'){
+    if(!hasAnswered) showQuestion(g);
+  } else if(g.status === 'leaderboard'){
+    showLeaderboard();
+  } else if(g.status === 'finished'){
+    // Check if I won
+    get(ref(db,`rooms/${myRoom}/players`)).then(snap=>{
+      const players = snap.val()||{};
+      const active = Object.entries(players).filter(([,p])=>!p.eliminated);
+      if(active.length===1 && active[0][0]===myPid){
+        showScreen('winner-phone');
+      }
+    });
+  }
+}
+
+function showRoundIntro(g){
+  const MGMETA = {
+    quiz:    {name:"Quiz Classico",    icon:"📝", desc:"4 opzioni: +1 corretta, -1 sbagliata, +1 bonus se sei il primo!"},
+    music:   {name:"Indovina la Musica",icon:"🎵",desc:"Ascolta la melodia 8-bit e indovina il franchise!"},
+    trama:   {name:"Trama Assurda",   icon:"🎭", desc:"Una trama ridicola... di quale film/serie si tratta?"},
+    emoji:   {name:"Indovina le Emoji",icon:"🎯",desc:"Una sequenza di emoji nasconde un titolo famoso!"},
+    citazione:{name:"Indovina la Citazione",icon:"💬",desc:"Frase iconica... da dove viene?"},
+  };
+  const mg = MGMETA[g.minigame] || MGMETA.quiz;
+  document.getElementById('ri-icon-p').textContent = mg.icon;
+  document.getElementById('ri-round-p').textContent = `ROUND ${g.round}`;
+  document.getElementById('ri-name-p').textContent = mg.name;
+  document.getElementById('ri-desc-p').textContent = mg.desc;
+  showScreen('round-intro');
+}
+
+function showQuestion(g){
+  hasAnswered = false;
+  answerStartTime = Date.now();
+  stopMelody();
+
+  document.getElementById('q-badge-p').textContent = `ROUND ${g.round}`;
+
+  const MGCOLORS = {quiz:'#8866ff',music:'#44ff99',trama:'#ff8844',emoji:'#00ccff',citazione:'#ff4466'};
+  const MGICONS  = {quiz:'📝',music:'🎵',trama:'🎭',emoji:'🎯',citazione:'💬'};
+  const MGNAMES  = {quiz:'QUIZ',music:'MUSICA',trama:'TRAMA ASSURDA',emoji:'EMOJI',citazione:'CITAZIONE'};
+  const col = MGCOLORS[g.minigame]||'#888';
+  const badge = document.getElementById('q-mg-badge');
+  badge.textContent = `${MGICONS[g.minigame]||'📝'} ${MGNAMES[g.minigame]||'QUIZ'}`;
+  badge.style.color = col;
+  badge.style.borderColor = col+'55';
+  badge.style.background = col+'18';
+
+  // Question text
+  const qEl = document.getElementById('p-q-text');
+  qEl.className = g.minigame === 'emoji' ? 'q-text-phone emoji-q' : 'q-text-phone';
+  qEl.textContent = g.question || '';
+
+  // Audio player
+  const audioWrap = document.getElementById('audio-player-wrap');
+  if(g.minigame === 'music' && g.melody){
+    audioWrap.style.display = 'block';
+    const melData = MELODIES[g.melody];
+    document.getElementById('melody-hint').textContent = `💡 ${melData?.hint||''}`;
+    document.getElementById('p-play-btn').textContent = '▶';
+    document.getElementById('p-prog').style.width = '0%';
+  } else {
+    audioWrap.style.display = 'none';
+  }
+
+  // Options
+  const letters = ['A','B','C','D'];
+  const opts = g.options || [];
+  document.getElementById('p-options').innerHTML = opts.map((o,i)=>`
+    <button class="option-btn" id="popt-${i}" onclick="submitAnswer(${i}, '${g.melody||''}')">
+      <div class="opt-letter">${letters[i]}</div>
+      <div>${o}</div>
+    </button>`).join('');
+
+  document.getElementById('first-badge-wrap').innerHTML = '';
+  showScreen('question');
+  startPhoneTimer(g.timeLimit || 20);
+}
+
+function startPhoneTimer(seconds){
+  clearInterval(timerInterval);
+  let t = seconds;
+  timerInterval = setInterval(()=>{
+    t--;
+    const pct = t/seconds*100;
+    const col = t>12?'#00ff88':t>6?'#ffcc00':'#ff4466';
+    const fill = document.getElementById('p-timer-fill');
+    if(fill){ fill.style.width = pct+'%'; fill.style.background = col; }
+    if(t<=0){ clearInterval(timerInterval); }
+  },1000);
+}
+
+window.submitAnswer = async function(optionIndex, melodyKey){
+  if(hasAnswered) return;
+  hasAnswered = true;
+  clearInterval(timerInterval);
+  stopMelody();
+
+  // Disable all buttons
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+
+  const elapsed = Date.now() - (answerStartTime||Date.now());
+
+  // Check if first correct answer
+  const answersSnap = await get(ref(db,`rooms/${myRoom}/answers`));
+  const existing = answersSnap.val() || {};
+  const isFirst = Object.values(existing).length === 0;
+
+  await set(ref(db,`rooms/${myRoom}/answers/${myPid}`),{
+    optionIndex,
+    elapsed,
+    isFirst,
+    answeredAt: Date.now(),
+  });
+
+  // Show waiting
+  document.getElementById('answered-icon').textContent = '✅';
+  document.getElementById('answered-text').textContent = 'Risposta inviata!';
+  showScreen('waiting-answer');
+};
+
+async function showLeaderboard(){
+  const snap = await get(ref(db,`rooms/${myRoom}/players`));
+  const players = snap.val() || {};
+  const active = Object.entries(players).filter(([,p])=>!p.eliminated);
+  active.sort(([,a],[,b])=>(b.score||0)-(a.score||0));
+
+  const posEmoji = ['🥇','🥈','🥉'];
+  document.getElementById('lb-p-title').textContent = `Classifica`;
+  document.getElementById('lb-phone-list').innerHTML = active.map(([pid,p],i)=>`
+    <div class="lb-phone-row ${pid===myPid?'me':''}">
+      <div class="lb-phone-pos">${posEmoji[i]||i+1}</div>
+      <div style="font-size:20px">${p.avatar||'🎮'}</div>
+      <div class="lb-phone-name">${p.name}${pid===myPid?' (tu)':''}</div>
+      <div class="lb-phone-score">${p.score||0}</div>
+    </div>`).join('');
+  showScreen('leaderboard');
+}
+
+// Melody player
+window.toggleMelody = function(){
+  if(melodyPlaying){ stopMelody(); return; }
+  const melKey = currentGame.melody;
+  if(!melKey || !MELODIES[melKey]) return;
+  playMelodyPhone(melKey);
+};
+
+function playMelodyPhone(melKey){
+  try {
+    if(!audioCtx) audioCtx = new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const notes = MELODIES[melKey].notes;
+    const total = notes.reduce((a,[,d])=>a+d,0);
+    let t = audioCtx.currentTime+0.05;
+    notes.forEach(([f,d])=>{
+      if(f>0){
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.connect(g);g.connect(audioCtx.destination);
+        o.frequency.value=f;o.type='square';
+        g.gain.setValueAtTime(0.15,t);
+        g.gain.exponentialRampToValueAtTime(0.001,t+d/1000-.02);
+        o.start(t);o.stop(t+d/1000);
+      }
+      t+=d/1000;
+    });
+    melodyPlaying=true;
+    document.getElementById('p-play-btn').textContent='⏹';
+    const start=audioCtx.currentTime;
+    audioInterval=setInterval(()=>{
+      const e=(audioCtx.currentTime-start)*1000;
+      const p=Math.min(100,e/total*100);
+      const el=document.getElementById('p-prog');
+      if(el) el.style.width=p+'%';
+      if(e>=total){ stopMelody(); }
+    },80);
+  } catch(e){ console.error(e); }
+}
+
+function stopMelody(){
+  clearInterval(audioInterval);
+  melodyPlaying=false;
+  const btn=document.getElementById('p-play-btn');
+  const prog=document.getElementById('p-prog');
+  if(btn) btn.textContent='▶';
+  if(prog) prog.style.width='0%';
+}
+
+function showScreen(name){
+  ['join','waiting','round-intro','question','waiting-answer','leaderboard','eliminated','winner-phone'].forEach(s=>{
+    const el=document.getElementById(`screen-${s}`);
+    if(el) el.style.display='none';
+  });
+  const target = document.getElementById(`screen-${name}`);
+  if(target) target.style.display='flex';
+}
+</script>
+</body>
+</html>

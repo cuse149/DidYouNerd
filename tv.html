@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Did You Nerd? — TV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0a1a;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── LOBBY ── */
+  #screen-lobby {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; gap: 32px;
+  }
+  .game-title {
+    font-size: clamp(48px,8vw,96px); font-weight: 900;
+    background: linear-gradient(90deg,#ff4466,#ff8c00,#ffcc00,#00ff88,#00ccff,#aa44ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -2px; text-align: center;
+  }
+  .room-code-box {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 24px; padding: 28px 56px; text-align: center;
+  }
+  .room-code-label { color: #888; font-size: 18px; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 8px; }
+  .room-code { font-size: clamp(56px,10vw,96px); font-weight: 900; letter-spacing: 12px; color: #ffcc00; }
+  .room-url { color: #666; font-size: 16px; margin-top: 8px; }
+  .players-grid {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+    max-width: 900px;
+  }
+  .player-chip {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px; padding: 10px 22px;
+    font-size: 18px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    animation: popIn .3s ease;
+  }
+  .player-avatar { font-size: 24px; }
+  .start-hint { color: #666; font-size: 16px; }
+  .start-hint span { color: #00ff88; font-weight: 700; }
+
+  /* ── ROUND INTRO ── */
+  #screen-round-intro {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; gap: 24px; text-align: center;
+  }
+  .round-number { color: #888; font-size: 22px; letter-spacing: 4px; text-transform: uppercase; }
+  .minigame-name { font-size: clamp(40px,7vw,80px); font-weight: 900; }
+  .minigame-desc { color: #aaa; font-size: 20px; max-width: 600px; line-height: 1.5; }
+  .minigame-icon { font-size: 80px; }
+
+  /* ── QUESTION ── */
+  #screen-question {
+    display: none; flex-direction: column; height: 100vh; padding: 24px 40px;
+  }
+  .q-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+  }
+  .q-round-badge {
+    background: rgba(255,255,255,0.08); border-radius: 20px;
+    padding: 6px 18px; font-size: 14px; color: #888; font-weight: 700; letter-spacing: 2px;
+  }
+  .q-minigame-badge {
+    font-size: 14px; font-weight: 700; letter-spacing: 2px;
+    padding: 6px 18px; border-radius: 20px;
+  }
+  .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .timer-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 4px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; position: relative;
+  }
+  .timer-svg { position: absolute; top: -4px; left: -4px; width: 72px; height: 72px; transform: rotate(-90deg); }
+  .timer-svg circle { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .9s linear, stroke .3s; }
+
+  .question-box {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 28px 36px; margin-bottom: 20px;
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .question-text { font-size: clamp(20px,3vw,36px); font-weight: 700; line-height: 1.4; }
+  .emoji-question { font-size: clamp(40px,6vw,72px); letter-spacing: 8px; }
+
+  .options-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;
+  }
+  .option-card {
+    background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 14px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: clamp(14px,1.8vw,20px); font-weight: 600;
+    transition: all .3s;
+  }
+  .option-card.correct { background: rgba(0,255,136,0.2); border-color: #00ff88; color: #00ff88; }
+  .option-card.wrong { background: rgba(255,68,102,0.15); border-color: rgba(255,68,102,0.4); color: rgba(255,255,255,0.4); }
+  .option-letter {
+    width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+  }
+
+  /* ── ANSWER REVEAL ── */
+  .answers-bar {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .answer-chip {
+    border-radius: 30px; padding: 6px 14px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px; animation: popIn .2s ease;
+  }
+  .answer-chip.correct { background: rgba(0,255,136,0.2); border: 1px solid #00ff88; color: #00ff88; }
+  .answer-chip.wrong { background: rgba(255,68,102,0.2); border: 1px solid #ff4466; color: #ff4466; }
+  .answer-chip.first { box-shadow: 0 0 12px rgba(255,204,0,0.5); border-color: #ffcc00; }
+
+  /* ── LEADERBOARD ── */
+  #screen-leaderboard {
+    display: none; flex-direction: column; height: 100vh; padding: 40px;
+  }
+  .lb-title { font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 28px; text-align: center; letter-spacing: 2px; text-transform: uppercase; }
+  .lb-list { display: flex; flex-direction: column; gap: 12px; max-width: 700px; margin: 0 auto; width: 100%; }
+  .lb-row {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 14px 20px;
+    transition: all .5s;
+  }
+  .lb-row.eliminated { opacity: 0.3; filter: grayscale(1); }
+  .lb-row.loser { background: rgba(255,68,102,0.15); border-color: #ff4466; animation: shake .5s ease; }
+  .lb-pos { font-size: 22px; font-weight: 900; color: #888; min-width: 36px; }
+  .lb-pos.gold { color: #ffd700; }
+  .lb-pos.silver { color: #c0c0c0; }
+  .lb-pos.bronze { color: #cd7f32; }
+  .lb-avatar { font-size: 28px; }
+  .lb-name { font-size: 20px; font-weight: 700; flex: 1; }
+  .lb-score { font-size: 24px; font-weight: 900; color: #ffcc00; }
+  .lb-delta { font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .lb-delta.pos { background: rgba(0,255,136,0.2); color: #00ff88; }
+  .lb-delta.neg { background: rgba(255,68,102,0.2); color: #ff4466; }
+  .lb-delta.zero { background: rgba(255,255,255,0.08); color: #888; }
+  .eliminated-banner {
+    text-align: center; margin-top: 24px;
+    font-size: 28px; font-weight: 900;
+    color: #ff4466;
+    animation: popIn .5s ease;
+  }
+
+  /* ── WINNER ── */
+  #screen-winner {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; gap: 20px; text-align: center;
+  }
+  .winner-trophy { font-size: 100px; animation: bounce 1s ease infinite alternate; }
+  .winner-title { font-size: clamp(32px,5vw,64px); font-weight: 900; color: #ffcc00; }
+  .winner-name { font-size: clamp(48px,7vw,96px); font-weight: 900;
+    background: linear-gradient(90deg,#ff4466,#ffcc00,#00ff88);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .confetti-wrap { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetto {
+    position: absolute; width: 10px; height: 10px; border-radius: 2px;
+    animation: fall linear forwards;
+  }
+
+  /* ── AUDIO VIZ ── */
+  .audio-viz {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin: 12px 0;
+  }
+  .audio-bar {
+    width: 8px; background: #44ff99; border-radius: 4px;
+    animation: audioBar .6s ease-in-out infinite alternate;
+  }
+
+  /* ── PARTICLES bg ── */
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    animation: twinkle linear infinite;
+  }
+  #screen-lobby, #screen-round-intro, #screen-question, #screen-leaderboard, #screen-winner {
+    position: relative; z-index: 1;
+  }
+
+  @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+  @keyframes fall { from { transform: translateY(-20px) rotate(0deg); opacity: 1; } to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+  @keyframes audioBar { from { height: 8px; } to { height: 40px; } }
+  @keyframes twinkle { 0%,100%{opacity:.1} 50%{opacity:.6} }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- LOBBY -->
+<div id="screen-lobby">
+  <div class="game-title">DID YOU NERD?</div>
+  <div class="room-code-box">
+    <div class="room-code-label">Codice stanza</div>
+    <div class="room-code" id="room-code">----</div>
+    <div class="room-url">Apri il telefono e inserisci il codice</div>
+  </div>
+  <div class="players-grid" id="players-grid">
+    <div style="color:#555;font-size:16px">In attesa di giocatori...</div>
+  </div>
+  <div class="start-hint" id="start-hint">Serve almeno <span>2 giocatori</span> per iniziare</div>
+</div>
+
+<!-- ROUND INTRO -->
+<div id="screen-round-intro">
+  <div class="minigame-icon" id="ri-icon">🎮</div>
+  <div class="round-number" id="ri-round">ROUND 1</div>
+  <div class="minigame-name" id="ri-name">Quiz</div>
+  <div class="minigame-desc" id="ri-desc">Risponde giusto e guadagni punti!</div>
+</div>
+
+<!-- QUESTION -->
+<div id="screen-question">
+  <div class="q-header">
+    <div class="q-round-badge" id="q-round-badge">ROUND 1</div>
+    <div class="q-minigame-badge" id="q-minigame-badge">📝 QUIZ</div>
+    <div class="timer-wrap">
+      <div class="timer-circle" id="timer-num">20
+        <svg class="timer-svg" viewBox="0 0 72 72">
+          <circle id="timer-ring" cx="36" cy="36" r="30" stroke="#00ff88" stroke-dasharray="188.4" stroke-dashoffset="0"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-box">
+    <div>
+      <div class="question-text" id="q-text"></div>
+      <div id="audio-section" style="display:none">
+        <div class="audio-viz" id="audio-viz">
+          <div class="audio-bar" style="animation-delay:0s;height:16px"></div>
+          <div class="audio-bar" style="animation-delay:.1s;height:28px"></div>
+          <div class="audio-bar" style="animation-delay:.2s;height:12px"></div>
+          <div class="audio-bar" style="animation-delay:.3s;height:36px"></div>
+          <div class="audio-bar" style="animation-delay:.4s;height:20px"></div>
+          <div class="audio-bar" style="animation-delay:.5s;height:32px"></div>
+          <div class="audio-bar" style="animation-delay:.15s;height:14px"></div>
+          <div class="audio-bar" style="animation-delay:.25s;height:24px"></div>
+        </div>
+        <div style="color:#888;font-size:14px;text-align:center;margin-top:4px">I giocatori stanno ascoltando sul telefono</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="options-grid" id="options-grid"></div>
+  <div class="answers-bar" id="answers-bar"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard">
+  <div class="lb-title" id="lb-title">Classifica</div>
+  <div class="lb-list" id="lb-list"></div>
+  <div class="eliminated-banner" id="eliminated-banner" style="display:none"></div>
+</div>
+
+<!-- WINNER -->
+<div id="screen-winner">
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="winner-trophy">🏆</div>
+  <div class="winner-title">VINCITORE</div>
+  <div class="winner-name" id="winner-name"></div>
+  <div style="color:#888;font-size:18px;margin-top:8px">Il vero nerd della serata!</div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, push, remove }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBS9vxvbWG3aYB0Dm93VMtYNbBP3pGTw5c",
+  authDomain: "did-you-nerd.firebaseapp.com",
+  databaseURL: "https://did-you-nerd-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "did-you-nerd",
+  storageBucket: "did-you-nerd.firebasestorage.app",
+  messagingSenderId: "136252861030",
+  appId: "1:136252861030:web:4152a9e9118f1813a4dba7"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ── PARTICLES ──
+const pc = document.getElementById('particles');
+for(let i=0;i<20;i++){
+  const d=document.createElement('div');
+  d.className='particle';
+  d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;background:${['#ff4466','#00ccff','#ffcc00','#aa44ff','#00ff88'][i%5]};animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*3}s`;
+  pc.appendChild(d);
+}
+
+// ── QUESTIONS DATA ──
+const MELODIES = {
+  mario:{hint:"Platform Nintendo anni 80",notes:[[659,150],[659,150],[0,150],[659,150],[0,150],[523,150],[659,150],[0,150],[784,300],[0,300],[392,300]]},
+  tetris:{hint:"Puzzle game russo con blocchi",notes:[[659,200],[494,100],[523,100],[587,200],[523,100],[494,100],[440,200],[440,100],[523,100],[659,200],[587,100],[523,100],[494,300]]},
+  zelda:{hint:"Avventura fantasy Nintendo con elfo e Triforce",notes:[[392,200],[440,200],[494,200],[523,400],[0,100],[392,200],[440,200],[494,200],[659,400]]},
+  pokemon:{hint:"GDR con mostriciattoli da catturare",notes:[[587,150],[659,150],[784,150],[880,300],[784,150],[659,150],[587,300],[0,150],[523,150],[587,150],[659,150],[784,400]]},
+  doom:{hint:"Sparatutto anni 90 su Marte contro i demoni",notes:[[220,200],[220,200],[220,200],[175,400],[220,200],[262,400],[220,400]]},
+  finalfantasy:{hint:"RPG giapponese epico con cristalli magici",notes:[[392,300],[523,300],[659,600],[784,300],[659,150],[523,150],[659,900]]},
+};
+
+const QUESTIONS = {
+  quiz: [
+    {q:"Chi ha cantato 'Bad Guy' nel 2019?",o:["Ariana Grande","Billie Eilish","Dua Lipa","Olivia Rodrigo"],a:1},
+    {q:"Chi interpreta Tony Stark nel MCU?",o:["Chris Evans","Robert Downey Jr.","Chris Hemsworth","Mark Ruffalo"],a:1},
+    {q:"In 'Dark Souls', quale frase appare quando muori?",o:["Game Over","You Died","Try Again","Mission Failed"],a:1},
+    {q:"Chi e' l'autore di 'Dragon Ball'?",o:["Eiichiro Oda","Masashi Kishimoto","Akira Toriyama","Hajime Isayama"],a:2},
+    {q:"Quale studio ha sviluppato 'The Witcher 3'?",o:["Bethesda","CD Projekt Red","Rockstar","BioWare"],a:1},
+    {q:"Quanti Pokemon nella prima generazione?",o:["100","151","152","251"],a:1},
+    {q:"In 'Game of Thrones', di quale casata e' Daenerys?",o:["Lannister","Stark","Targaryen","Baratheon"],a:2},
+    {q:"Chi ha diretto 'Parasite'?",o:["Park Chan-wook","Wong Kar-wai","Bong Joon-ho","Lee Chang-dong"],a:2},
+    {q:"Come si chiama il protagonista di 'Death Note'?",o:["L Lawliet","Light Yagami","Near","Mello"],a:1},
+    {q:"Chi interpreta Barbie nel film del 2023?",o:["Margot Robbie","Emma Stone","Scarlett Johansson","Florence Pugh"],a:0},
+    {q:"In 'Elden Ring', chi ha collaborato per la storia?",o:["J.K. Rowling","George R.R. Martin","Neil Gaiman","Brandon Sanderson"],a:1},
+    {q:"Come si chiama il protagonista di 'Naruto'?",o:["Sasuke Uchiha","Naruto Uzumaki","Kakashi Hatake","Rock Lee"],a:1},
+    {q:"Qual e' il nome dello studio di 'Spirited Away'?",o:["Toei Animation","Madhouse","Studio Ghibli","Bones"],a:2},
+    {q:"In quale anno e' uscito 'GTA V'?",o:["2011","2012","2013","2014"],a:2},
+    {q:"In 'Attack on Titan', chi e' il protagonista?",o:["Armin Arlert","Mikasa Ackerman","Eren Yeager","Levi Ackerman"],a:2},
+  ],
+  music: [
+    {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Super Mario Bros","Sonic","Mega Man","Donkey Kong"],a:0,melody:"mario"},
+    {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Pac-Man","Tetris","Snake","Columns"],a:1,melody:"tetris"},
+    {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Final Fantasy","Chrono Trigger","The Legend of Zelda","Metroid"],a:2,melody:"zelda"},
+    {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Digimon","Monster Hunter","Dragon Quest","Pokemon"],a:3,melody:"pokemon"},
+    {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Quake","Wolfenstein","DOOM","Half-Life"],a:2,melody:"doom"},
+    {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Final Fantasy","Dragon Quest","Chrono Trigger","Kingdom Hearts"],a:0,melody:"finalfantasy"},
+  ],
+  trama: [
+    {q:"Un miliardario traumatizzato si veste da animale notturno e picchia criminali.",o:["Superman","Batman","Iron Man","Spider-Man"],a:1},
+    {q:"Un bambino mago scopre di essere famoso nel mondo magico e va a scuola con streghe e maghi.",o:["Il Signore degli Anelli","Percy Jackson","Harry Potter","Le Cronache di Narnia"],a:2},
+    {q:"Tre uomini cercano un tesoro nel West americano. Tutti vogliono ammazzarsi a vicenda.",o:["Per un pugno di dollari","C'era una volta il West","Il Buono il Brutto e il Cattivo","Butch Cassidy"],a:2},
+    {q:"Un ometto verde con le orecchie a punta allena un ragazzo della foresta a diventare cavaliere spaziale.",o:["Star Trek","Star Wars","Guardiani della Galassia","The Mandalorian"],a:1},
+    {q:"Un chimico malato di cancro inizia a produrre droghe con un suo ex studente fallito.",o:["Narcos","Ozark","Breaking Bad","Weeds"],a:2},
+    {q:"Un gruppo di bambini affronta una creatura aliena che si trasforma nei tuoi peggiori incubi ogni 27 anni.",o:["Stranger Things","IT","A Quiet Place","The Mist"],a:1},
+    {q:"Un ragazzo normale scopre che e' figlio di un dio greco e inizia a combattere mostri della mitologia.",o:["Harry Potter","Percy Jackson","Hercules","God of War"],a:1},
+    {q:"Una principessa con i capelli magici viene liberata dalla torre da un ladro con i denti perfetti.",o:["Cenerentola","Rapunzel","La Bella e la Bestia","Frozen"],a:1},
+    {q:"Un robot giocattolo spaziale e un cowboy di plastica competono per l'affetto di un bambino.",o:["Robots","Toy Story","WALL-E","Monsters Inc"],a:1},
+    {q:"Un ragazzo viene morso da un aracnide radioattivo e inizia ad arrampicarsi sui palazzi.",o:["Ant-Man","Batman","Spider-Man","Black Widow"],a:2},
+    {q:"Un professore di chimica con gli occhiali scopre di avere poteri telecinetici e diventa il villain.",o:["Mob Psycho 100","One Punch Man","My Hero Academia","Jujutsu Kaisen"],a:0},
+    {q:"Degli ometti con i piedi pelosi devono buttare un gioiello in un vulcano per salvare il mondo.",o:["Harry Potter","Il Signore degli Anelli","Eragon","Le Cronache di Narnia"],a:1},
+  ],
+  emoji: [
+    {q:"🦇 🤑 🦸 🌃",o:["Superman","Batman","Iron Man","Black Panther"],a:1},
+    {q:"⚗️ 💊 🚐 💀",o:["Narcos","Ozark","Breaking Bad","Weeds"],a:2},
+    {q:"🧙‍♂️ 🏫 ⚡ 🦉",o:["Il Signore degli Anelli","Percy Jackson","Harry Potter","Narnia"],a:2},
+    {q:"🌌 ⚔️ 👴🟢 🚀",o:["Star Trek","Star Wars","Dune","The Expanse"],a:1},
+    {q:"🦕 🏝️ 🧬 😱",o:["King Kong","Jurassic Park","The Lost World","Avatar"],a:1},
+    {q:"👸 ❄️ ☃️ 🎵",o:["Cenerentola","Frozen","La Bella e la Bestia","Biancaneve"],a:1},
+    {q:"🕷️ 🏙️ 📸 🎓",o:["Batman","Daredevil","Spider-Man","Venom"],a:2},
+    {q:"🐉 🔥 👸 ⚔️ 🐺",o:["Il Signore degli Anelli","Eragon","Game of Thrones","Dracarys"],a:2},
+    {q:"🤖 🍭 🌍 💚",o:["Transformers","WALL-E","Robot Story","Baymax"],a:1},
+    {q:"👊 💪 🦸 😐 🌞",o:["Superman","Goku","One Punch Man","Hulk"],a:2},
+    {q:"🧟 🔫 🏠 🌲 😰",o:["28 Days Later","The Walking Dead","World War Z","Resident Evil"],a:1},
+    {q:"🎮 👦 ♟️ 💀 🏆",o:["Squid Game","Hunger Games","Battle Royale","The Platform"],a:0},
+  ],
+  citazione: [
+    {q:"\"Che la Forza sia con te.\"",o:["Star Trek","Star Wars","Dune","Guardians of the Galaxy"],a:1},
+    {q:"\"Sono Iron Man.\"",o:["Batman","Thor","Iron Man","Captain America"],a:2},
+    {q:"\"Non si passa!\"",o:["Harry Potter","Il Signore degli Anelli","Narnia","Game of Thrones"],a:1},
+    {q:"\"Io sono il Presidente degli Stati Uniti e sono qui per salvare il mondo.\"... No aspetta. \"Hasta la vista, baby.\"",o:["Rambo","Terminator 2","RoboCop","Die Hard"],a:1},
+    {q:"\"Con un grande potere derivano grandi responsabilita'.\"",o:["Batman","Superman","Spider-Man","Daredevil"],a:2},
+    {q:"\"Winter is coming.\"",o:["The Witcher","Lord of the Rings","Game of Thrones","Vikings"],a:2},
+    {q:"\"Wakanda forever.\"",o:["Black Panther","Avengers","Thor","Captain America"],a:0},
+    {q:"\"Devo andare, mio pianeta ha bisogno di me.\"... No aspetta. \"Sono sempre stato bravo in matematica.\" — Breaking Bad",o:["Walter White","Jesse Pinkman","Saul Goodman","Skyler White"],a:0},
+    {q:"\"Plus Ultra!\"",o:["One Punch Man","Naruto","My Hero Academia","Dragon Ball"],a:2},
+    {q:"\"Il mio nome e' Inigo Montoya. Hai ucciso mio padre. Preparati a morire.\"",o:["Gladiator","The Princess Bride","Zorro","Hamlet"],a:1},
+  ],
+};
+
+const MINIGAMES = [
+  {key:"quiz",    name:"Quiz Classico",    icon:"📝", color:"#8866ff", desc:"4 opzioni, risposta esatta +1, sbagliata -1, primo +1 bonus"},
+  {key:"music",   name:"Indovina la Musica",icon:"🎵", color:"#44ff99", desc:"Ascolta la melodia e indovina il franchise!"},
+  {key:"trama",   name:"Trama Assurda",   icon:"🎭", color:"#ff8844", desc:"Una sinossi assurda... ma di quale film/serie si tratta?"},
+  {key:"emoji",   name:"Indovina le Emoji",icon:"🎯", color:"#00ccff", desc:"Una sequenza di emoji nasconde un titolo famoso!"},
+  {key:"citazione",name:"Indovina la Citazione",icon:"💬",color:"#ff4466",desc:"Frase iconica... ma da dove viene?"},
+];
+
+const AVATARS = ['🦊','🐼','🦁','🐸','🦋','🐺','🦄','🐯','🦅','🐙','🦖','🤖','👾','🎃','🦸','🧙'];
+
+// ── STATE ──
+let roomCode = '';
+let players = {};
+let gameState = {};
+let currentQ = null;
+let timerInterval = null;
+let audioCtx = null;
+let usedQuestions = {quiz:[],music:[],trama:[],emoji:[],citazione:[]};
+
+function genCode(){ return Math.random().toString(36).substring(2,6).toUpperCase(); }
+
+// ── INIT ──
+async function init() {
+  roomCode = genCode();
+  document.getElementById('room-code').textContent = roomCode;
+
+  const roomRef = ref(db, `rooms/${roomCode}`);
+  await set(roomRef, {
+    status: 'lobby',
+    round: 0,
+    host: true,
+    createdAt: Date.now()
+  });
+
+  // Listen players
+  onValue(ref(db, `rooms/${roomCode}/players`), snap => {
+    players = snap.val() || {};
+    renderLobbyPlayers();
+  });
+
+  // Listen game state
+  onValue(ref(db, `rooms/${roomCode}/game`), snap => {
+    gameState = snap.val() || {};
+  });
+
+  // Listen answers
+  onValue(ref(db, `rooms/${roomCode}/answers`), snap => {
+    if(!currentQ) return;
+    const answers = snap.val() || {};
+    renderAnswerChips(answers);
+    const activePlayers = Object.values(players).filter(p=>!p.eliminated);
+    if(Object.keys(answers).length >= activePlayers.length) {
+      clearTimeout(window._autoReveal);
+      window._autoReveal = setTimeout(()=>revealAnswer(answers), 800);
+    }
+  });
+
+  // Auto start when host presses start on TV
+  onValue(ref(db, `rooms/${roomCode}/status`), snap => {
+    if(snap.val() === 'starting') startGame();
+  });
+
+  // Keyboard shortcut: SPACE to start/next
+  document.addEventListener('keydown', e => {
+    if(e.code === 'Space') handleSpacePress();
+  });
+}
+
+function renderLobbyPlayers(){
+  const grid = document.getElementById('players-grid');
+  const hint = document.getElementById('start-hint');
+  const pArr = Object.values(players);
+  if(pArr.length === 0){
+    grid.innerHTML = '<div style="color:#555;font-size:16px">In attesa di giocatori...</div>';
+    hint.innerHTML = 'Serve almeno <span style="color:#00ff88;font-weight:700">2 giocatori</span> per iniziare';
+    return;
+  }
+  grid.innerHTML = pArr.map(p=>`
+    <div class="player-chip" style="border-color:${p.color||'rgba(255,255,255,.2)'}">
+      <span class="player-avatar">${p.avatar||'🎮'}</span>
+      <span>${p.name}</span>
+    </div>`).join('');
+  if(pArr.length >= 2){
+    hint.innerHTML = `<span style="color:#00ff88;font-weight:700">${pArr.length} giocatori pronti</span> — Premi <span style="color:#ffcc00;font-weight:700">SPAZIO</span> per iniziare!`;
+  } else {
+    hint.innerHTML = 'Serve almeno <span style="color:#00ff88;font-weight:700">2 giocatori</span> per iniziare';
+  }
+}
+
+let currentScreen = 'lobby';
+function showScreen(name){
+  ['lobby','round-intro','question','leaderboard','winner'].forEach(s=>{
+    document.getElementById(`screen-${s}`).style.display = 'none';
+  });
+  document.getElementById(`screen-${name}`).style.display = 'flex';
+  currentScreen = name;
+}
+
+let roundNum = 0;
+let minigameHistory = [];
+let questionPool = {};
+
+function getNextMinigame(){
+  const available = MINIGAMES.filter(m=>usedQuestions[m.key].length < QUESTIONS[m.key].length);
+  if(available.length === 0){ Object.keys(usedQuestions).forEach(k=>usedQuestions[k]=[]); }
+  // Avoid same minigame twice in a row
+  const filtered = available.filter(m=>m.key !== (minigameHistory[minigameHistory.length-1]||''));
+  const pool = filtered.length > 0 ? filtered : available;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function getNextQuestion(mgKey){
+  const all = QUESTIONS[mgKey];
+  const used = usedQuestions[mgKey];
+  const avail = all.map((_,i)=>i).filter(i=>!used.includes(i));
+  if(avail.length===0){ usedQuestions[mgKey]=[]; return all[Math.floor(Math.random()*all.length)]; }
+  const idx = avail[Math.floor(Math.random()*avail.length)];
+  usedQuestions[mgKey].push(idx);
+  return all[idx];
+}
+
+async function startGame(){
+  if(Object.values(players).length < 2) return;
+  await update(ref(db,`rooms/${roomCode}`),{status:'playing'});
+  nextRound();
+}
+
+async function nextRound(){
+  roundNum++;
+  const mg = getNextMinigame();
+  minigameHistory.push(mg.key);
+  currentQ = getNextQuestion(mg.key);
+  currentQ.minigame = mg.key;
+  currentQ.mgMeta = mg;
+
+  // Clear previous answers
+  await set(ref(db,`rooms/${roomCode}/answers`), null);
+  await update(ref(db,`rooms/${roomCode}/game`),{
+    status:'round-intro',
+    round: roundNum,
+    minigame: mg.key,
+  });
+
+  // Show round intro
+  document.getElementById('ri-round').textContent = `ROUND ${roundNum}`;
+  document.getElementById('ri-name').textContent = mg.name;
+  document.getElementById('ri-icon').textContent = mg.icon;
+  document.getElementById('ri-desc').textContent = mg.desc;
+  document.getElementById('screen-round-intro').style.background = `radial-gradient(ellipse at center, ${mg.color}22 0%, #0a0a1a 70%)`;
+  showScreen('round-intro');
+
+  setTimeout(()=>showQuestion(), 3000);
+}
+
+async function showQuestion(){
+  const mg = currentQ.mgMeta;
+
+  // Update Firebase so phones know what's happening
+  await update(ref(db,`rooms/${roomCode}/game`),{
+    status: 'question',
+    minigame: mg.key,
+    question: currentQ.q,
+    options: currentQ.o,
+    round: roundNum,
+    timeLimit: 20,
+    startedAt: Date.now(),
+    melody: currentQ.melody || null,
+  });
+
+  // Render question screen
+  document.getElementById('q-round-badge').textContent = `ROUND ${roundNum}`;
+  document.getElementById('q-minigame-badge').textContent = `${mg.icon} ${mg.name.toUpperCase()}`;
+  document.getElementById('q-minigame-badge').style.background = `${mg.color}22`;
+  document.getElementById('q-minigame-badge').style.border = `1px solid ${mg.color}55`;
+  document.getElementById('q-minigame-badge').style.color = mg.color;
+  document.getElementById('answers-bar').innerHTML = '';
+
+  // Question text
+  const isEmoji = mg.key === 'emoji';
+  const qTextEl = document.getElementById('q-text');
+  qTextEl.className = isEmoji ? 'emoji-question' : 'question-text';
+  qTextEl.textContent = currentQ.q;
+
+  // Audio section
+  document.getElementById('audio-section').style.display = mg.key === 'music' ? 'block' : 'none';
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  const letters = ['A','B','C','D'];
+  grid.innerHTML = currentQ.o.map((opt,i)=>`
+    <div class="option-card" id="opt-${i}">
+      <div class="option-letter">${letters[i]}</div>
+      <div>${opt}</div>
+    </div>`).join('');
+
+  showScreen('question');
+  startTimer(20);
+
+  // Play audio on TV too if music round
+  if(mg.key === 'music' && currentQ.melody) {
+    setTimeout(()=>playMelodyTV(currentQ.melody), 500);
+  }
+}
+
+function startTimer(seconds){
+  clearInterval(timerInterval);
+  let t = seconds;
+  const ring = document.getElementById('timer-ring');
+  const numEl = document.getElementById('timer-num');
+  const circumference = 188.4;
+
+  timerInterval = setInterval(()=>{
+    t--;
+    const progress = t/seconds;
+    ring.style.strokeDashoffset = circumference * (1-progress);
+    const color = t > 12 ? '#00ff88' : t > 6 ? '#ffcc00' : '#ff4466';
+    ring.style.stroke = color;
+    numEl.childNodes[0].textContent = t;
+    numEl.style.color = color;
+    if(t <= 0){
+      clearInterval(timerInterval);
+      // Force reveal with current answers
+      get(ref(db,`rooms/${roomCode}/answers`)).then(snap=>{
+        revealAnswer(snap.val()||{});
+      });
+    }
+  }, 1000);
+}
+
+function renderAnswerChips(answers){
+  const bar = document.getElementById('answers-bar');
+  bar.innerHTML = Object.entries(answers).map(([pid, ans])=>{
+    const p = players[pid];
+    if(!p) return '';
+    const correct = ans.optionIndex === currentQ.a;
+    const isFirst = ans.isFirst;
+    return `<div class="answer-chip ${correct?'correct':'wrong'} ${isFirst&&correct?'first':''}">
+      ${p.avatar||'🎮'} ${p.name} ${correct?'✓':'✗'} ${isFirst&&correct?' ⚡':''}
+    </div>`;
+  }).join('');
+}
+
+async function revealAnswer(answers){
+  clearInterval(timerInterval);
+
+  // Highlight correct option
+  const letters = ['A','B','C','D'];
+  currentQ.o.forEach((_,i)=>{
+    const el = document.getElementById(`opt-${i}`);
+    if(!el) return;
+    if(i === currentQ.a) el.classList.add('correct');
+    else el.classList.add('wrong');
+  });
+
+  // Calculate score deltas
+  let firstCorrect = null;
+  Object.entries(answers).forEach(([pid,ans])=>{
+    if(ans.optionIndex === currentQ.a && ans.isFirst) firstCorrect = pid;
+  });
+
+  const deltas = {};
+  Object.entries(players).forEach(([pid,p])=>{
+    if(p.eliminated) return;
+    const ans = answers[pid];
+    let delta = 0;
+    if(ans){
+      if(ans.optionIndex === currentQ.a){ delta += 1; if(pid === firstCorrect) delta += 1; }
+      else delta -= 1;
+    }
+    deltas[pid] = delta;
+  });
+
+  // Update scores
+  const updates = {};
+  Object.entries(deltas).forEach(([pid,d])=>{
+    const cur = players[pid]?.score || 0;
+    updates[`rooms/${roomCode}/players/${pid}/score`] = cur + d;
+    updates[`rooms/${roomCode}/players/${pid}/lastDelta`] = d;
+  });
+  await update(ref(db), updates);
+
+  setTimeout(()=>showLeaderboard(deltas), 2000);
+}
+
+async function showLeaderboard(deltas){
+  // Refresh players
+  const snap = await get(ref(db,`rooms/${roomCode}/players`));
+  players = snap.val() || {};
+
+  const active = Object.entries(players).filter(([,p])=>!p.eliminated);
+  active.sort(([,a],[,b])=>(b.score||0)-(a.score||0));
+
+  const lbList = document.getElementById('lb-list');
+  const posColors = ['gold','silver','bronze'];
+
+  lbList.innerHTML = active.map(([pid,p],i)=>{
+    const d = deltas?.[pid] ?? 0;
+    const deltaClass = d>0?'pos':d<0?'neg':'zero';
+    const deltaText = d>0?`+${d}`:d<0?`${d}`:'±0';
+    return `<div class="lb-row" id="lb-${pid}">
+      <div class="lb-pos ${posColors[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="lb-avatar">${p.avatar||'🎮'}</div>
+      <div class="lb-name">${p.name}</div>
+      <div class="lb-delta ${deltaClass}">${deltaText}</div>
+      <div class="lb-score">${p.score||0} pt</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('lb-title').textContent = `Fine Round ${roundNum}`;
+  document.getElementById('eliminated-banner').style.display = 'none';
+  showScreen('leaderboard');
+
+  await update(ref(db,`rooms/${roomCode}/game`),{status:'leaderboard'});
+
+  // Check elimination after delay
+  setTimeout(()=>checkElimination(active), 2500);
+}
+
+async function checkElimination(active){
+  if(active.length <= 1){
+    // Game over
+    const winner = active[0];
+    if(winner) showWinner(winner[1]);
+    return;
+  }
+
+  const minScore = Math.min(...active.map(([,p])=>p.score||0));
+  const losers = active.filter(([,p])=>(p.score||0)===minScore);
+
+  if(losers.length === 1 && active.length > 2){
+    // Eliminate last place
+    const [loserPid, loserP] = losers[0];
+    document.getElementById(`lb-${loserPid}`)?.classList.add('loser');
+
+    setTimeout(async()=>{
+      const banner = document.getElementById('eliminated-banner');
+      banner.innerHTML = `💀 ${loserP.avatar||'🎮'} ${loserP.name} è stato eliminato!`;
+      banner.style.display = 'block';
+
+      await update(ref(db,`rooms/${roomCode}/players/${loserPid}`),{eliminated:true});
+
+      // Check if only 1 remains
+      const remaining = active.filter(([pid])=>pid!==loserPid);
+      if(remaining.length === 1){
+        setTimeout(()=>showWinner(remaining[0][1]), 2000);
+      } else {
+        setTimeout(()=>nextRound(), 3500);
+      }
+    }, 800);
+  } else {
+    // No elimination (tie at bottom)
+    const banner = document.getElementById('eliminated-banner');
+    banner.innerHTML = `🤝 Pareggio! Nessuno eliminato questo round`;
+    banner.style.display = 'block';
+    setTimeout(()=>nextRound(), 3000);
+  }
+}
+
+function showWinner(player){
+  document.getElementById('winner-name').textContent = `${player.avatar||'🏆'} ${player.name}`;
+  showScreen('winner');
+  spawnConfetti();
+  update(ref(db,`rooms/${roomCode}/game`),{status:'finished'});
+}
+
+function spawnConfetti(){
+  const wrap = document.getElementById('confetti');
+  const colors = ['#ff4466','#ffcc00','#00ff88','#00ccff','#aa44ff','#ff8844'];
+  for(let i=0;i<80;i++){
+    const el = document.createElement('div');
+    el.className = 'confetto';
+    el.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*2}s;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'}`;
+    wrap.appendChild(el);
+  }
+}
+
+// TV plays melody too
+function playMelodyTV(melKey){
+  if(!MELODIES[melKey]) return;
+  try {
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const notes = MELODIES[melKey].notes;
+    let t = audioCtx.currentTime + 0.1;
+    notes.forEach(([f,d])=>{
+      if(f>0){
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.value=f; o.type='square';
+        g.gain.setValueAtTime(0.12,t);
+        g.gain.exponentialRampToValueAtTime(0.001,t+d/1000-0.02);
+        o.start(t); o.stop(t+d/1000);
+      }
+      t+=d/1000;
+    });
+  } catch(e){}
+}
+
+function handleSpacePress(){
+  if(currentScreen === 'lobby'){
+    if(Object.values(players).filter(p=>!p.eliminated).length >= 2) startGame();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
