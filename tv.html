@@ -319,21 +319,26 @@ const MELODIES = {
 
 const QUESTIONS = {
   quiz: [
-    {q:"Chi ha cantato 'Bad Guy' nel 2019?",o:["Ariana Grande","Billie Eilish","Dua Lipa","Olivia Rodrigo"],a:1},
-    {q:"Chi interpreta Tony Stark nel MCU?",o:["Chris Evans","Robert Downey Jr.","Chris Hemsworth","Mark Ruffalo"],a:1},
-    {q:"In 'Dark Souls', quale frase appare quando muori?",o:["Game Over","You Died","Try Again","Mission Failed"],a:1},
-    {q:"Chi e' l'autore di 'Dragon Ball'?",o:["Eiichiro Oda","Masashi Kishimoto","Akira Toriyama","Hajime Isayama"],a:2},
-    {q:"Quale studio ha sviluppato 'The Witcher 3'?",o:["Bethesda","CD Projekt Red","Rockstar","BioWare"],a:1},
-    {q:"Quanti Pokemon nella prima generazione?",o:["100","151","152","251"],a:1},
-    {q:"In 'Game of Thrones', di quale casata e' Daenerys?",o:["Lannister","Stark","Targaryen","Baratheon"],a:2},
-    {q:"Chi ha diretto 'Parasite'?",o:["Park Chan-wook","Wong Kar-wai","Bong Joon-ho","Lee Chang-dong"],a:2},
-    {q:"Come si chiama il protagonista di 'Death Note'?",o:["L Lawliet","Light Yagami","Near","Mello"],a:1},
-    {q:"Chi interpreta Barbie nel film del 2023?",o:["Margot Robbie","Emma Stone","Scarlett Johansson","Florence Pugh"],a:0},
-    {q:"In 'Elden Ring', chi ha collaborato per la storia?",o:["J.K. Rowling","George R.R. Martin","Neil Gaiman","Brandon Sanderson"],a:1},
-    {q:"Come si chiama il protagonista di 'Naruto'?",o:["Sasuke Uchiha","Naruto Uzumaki","Kakashi Hatake","Rock Lee"],a:1},
-    {q:"Qual e' il nome dello studio di 'Spirited Away'?",o:["Toei Animation","Madhouse","Studio Ghibli","Bones"],a:2},
-    {q:"In quale anno e' uscito 'GTA V'?",o:["2011","2012","2013","2014"],a:2},
-    {q:"In 'Attack on Titan', chi e' il protagonista?",o:["Armin Arlert","Mikasa Ackerman","Eren Yeager","Levi Ackerman"],a:2},
+    {q:"In quale anno fu fondato lo studio Ghibli?",o:["1982","1985","1988","1991"],a:1},
+    {q:"Come si chiama il creatore di 'Death Note'? (scrittore del manga)",o:["Tsugumi Ohba","Takeshi Obata","Naoki Urasawa","Hiroshi Fujimoto"],a:0},
+    {q:"Qual e' il vero nome del personaggio 'Saitama' prima di diventare One Punch Man?",o:["Non viene mai rivelato","Saitama Kimura","Saitama è già il suo vero nome","Garou"],a:2},
+    {q:"In 'Breaking Bad', qual e' il nome del cartello per cui lavora Gus Fring?",o:["Juarez Cartel","Sinaloa Cartel","Cartel de Tijuana","Los Pollos Hermanos"],a:1},
+    {q:"Quante Infinity Stones esistono nel MCU?",o:["4","5","6","7"],a:2},
+    {q:"In quale episodio di 'Game of Thrones' avviene la Red Wedding?",o:["S03E07","S03E09","S04E02","S03E10"],a:1},
+    {q:"Chi ha composto la colonna sonora originale di 'Interstellar'?",o:["John Williams","Hans Zimmer","Ennio Morricone","Danny Elfman"],a:1},
+    {q:"In 'The Witcher 3', come si chiama la figlia adottiva di Geralt?",o:["Yennefer","Triss","Ciri","Zireael"],a:2},
+    {q:"Qual e' il nome del villain finale di 'Fullmetal Alchemist: Brotherhood'?",o:["Father","Pride","Homunculus","Truth"],a:0},
+    {q:"In 'Evangelion', come si chiama l'organizzazione che costruisce gli Eva?",o:["NERV","SEELE","Gehirn","WILLE"],a:0},
+    {q:"Qual e' il nome del pianeta natale di Superman?",o:["Oa","Apokolips","Krypton","Tamaran"],a:2},
+    {q:"Chi ha scritto il romanzo originale su cui e' basato 'The Last of Us'?",o:["Naughty Dog — non è basato su un romanzo","Cormac McCarthy","Stephen King","Neil Druckmann"],a:0},
+    {q:"In 'Dark Souls', chi è il primo Lord of Cinder che si incontra opzionalmente?",o:["Aldrich","Sif the Great Grey Wolf","Gwyn","Seath the Scaleless"],a:1},
+    {q:"In quale anno uscì il primo 'Metal Gear Solid' su PlayStation?",o:["1996","1997","1998","1999"],a:2},
+    {q:"Come si chiama la tecnica speciale di Naruto che usa i cloni?",o:["Rasengan","Chidori","Shadow Clone Jutsu","Eight Gates"],a:2},
+    {q:"Qual e' il vero nome di Daredevil?",o:["Bruce Banner","Matt Murdock","Frank Castle","Clint Barton"],a:1},
+    {q:"In 'Cowboy Bebop', qual e' il nome della nave spaziale del gruppo?",o:["Red Tail","Hammerhead","Bebop","Swordfish II"],a:2},
+    {q:"Quante stagioni ha 'The Wire'?",o:["3","4","5","6"],a:2},
+    {q:"Chi ha doppiato originalmente Buzz Lightyear in 'Toy Story'?",o:["Tom Hanks","Tim Allen","Jim Carrey","Billy Crystal"],a:1},
+    {q:"In 'Elden Ring', quale area contiene il boss Malenia?",o:["Caelid","Mountaintops of the Giants","Miquella's Haligtree","Farum Azula"],a:2},
   ],
   music: [
     {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Super Mario Bros","Sonic","Mega Man","Donkey Kong"],a:0,melody:"mario"},
@@ -344,43 +349,43 @@ const QUESTIONS = {
     {q:"Ascolta la melodia. A quale franchise appartiene?",o:["Final Fantasy","Dragon Quest","Chrono Trigger","Kingdom Hearts"],a:0,melody:"finalfantasy"},
   ],
   trama: [
-    {q:"Un miliardario traumatizzato si veste da animale notturno e picchia criminali.",o:["Superman","Batman","Iron Man","Spider-Man"],a:1},
-    {q:"Un bambino mago scopre di essere famoso nel mondo magico e va a scuola con streghe e maghi.",o:["Il Signore degli Anelli","Percy Jackson","Harry Potter","Le Cronache di Narnia"],a:2},
-    {q:"Tre uomini cercano un tesoro nel West americano. Tutti vogliono ammazzarsi a vicenda.",o:["Per un pugno di dollari","C'era una volta il West","Il Buono il Brutto e il Cattivo","Butch Cassidy"],a:2},
-    {q:"Un ometto verde con le orecchie a punta allena un ragazzo della foresta a diventare cavaliere spaziale.",o:["Star Trek","Star Wars","Guardiani della Galassia","The Mandalorian"],a:1},
-    {q:"Un chimico malato di cancro inizia a produrre droghe con un suo ex studente fallito.",o:["Narcos","Ozark","Breaking Bad","Weeds"],a:2},
-    {q:"Un gruppo di bambini affronta una creatura aliena che si trasforma nei tuoi peggiori incubi ogni 27 anni.",o:["Stranger Things","IT","A Quiet Place","The Mist"],a:1},
-    {q:"Un ragazzo normale scopre che e' figlio di un dio greco e inizia a combattere mostri della mitologia.",o:["Harry Potter","Percy Jackson","Hercules","God of War"],a:1},
-    {q:"Una principessa con i capelli magici viene liberata dalla torre da un ladro con i denti perfetti.",o:["Cenerentola","Rapunzel","La Bella e la Bestia","Frozen"],a:1},
-    {q:"Un robot giocattolo spaziale e un cowboy di plastica competono per l'affetto di un bambino.",o:["Robots","Toy Story","WALL-E","Monsters Inc"],a:1},
-    {q:"Un ragazzo viene morso da un aracnide radioattivo e inizia ad arrampicarsi sui palazzi.",o:["Ant-Man","Batman","Spider-Man","Black Widow"],a:2},
-    {q:"Un professore di chimica con gli occhiali scopre di avere poteri telecinetici e diventa il villain.",o:["Mob Psycho 100","One Punch Man","My Hero Academia","Jujutsu Kaisen"],a:0},
-    {q:"Degli ometti con i piedi pelosi devono buttare un gioiello in un vulcano per salvare il mondo.",o:["Harry Potter","Il Signore degli Anelli","Eragon","Le Cronache di Narnia"],a:1},
+    {q:"Un detective ossessivo e un serial killer si sfidano attraverso un quaderno magico.",o:["Monster","Psycho-Pass","Death Note","Moriarty the Patriot"],a:2},
+    {q:"Un gruppo di rapinatori in tuta rossa assedia una zecca spagnola per stampare miliardi.",o:["Prison Break","Ozark","La Casa di Carta","Narcos"],a:2},
+    {q:"Un samurai senza padrone e un guerriero caotico proteggono una ragazza cercando uno che odora di girasoli.",o:["Rurouni Kenshin","Samurai Champloo","Ninja Scroll","Sword of the Stranger"],a:1},
+    {q:"Due scienziati pazzi viaggiano nel multiverso bevendo fluido verde da una fiaschetta.",o:["Futurama","Back to the Future","Rick and Morty","Invincible"],a:2},
+    {q:"Un contabile noioso scopre di essere un personaggio in un film e deve decidere se esistere o no.",o:["The Truman Show","Stranger Than Fiction","Being John Malkovich","Synecdoche New York"],a:1},
+    {q:"Un robot di pattumiera si innamora di un robot bianco elegante su una Terra deserta.",o:["Interstellar","Robots","WALL-E","9"],a:2},
+    {q:"Un pilota di mech teenager piange in ogni episodio mentre affronta angeli giganti e la fine del mondo.",o:["Gurren Lagann","Gundam Wing","Darling in the FranXX","Neon Genesis Evangelion"],a:3},
+    {q:"Una spia di alto livello ha una famiglia segreta: una telepate e un'assassina che non sanno di lui.",o:["Kingsman","Archer","Spy x Family","Mr. and Mrs. Smith"],a:2},
+    {q:"Dei bambini usano carte da gioco per combattere battaglie mortali per salvare il mondo.",o:["Bakugan","Beyblade","Yu-Gi-Oh!","Cardfight Vanguard"],a:2},
+    {q:"Un professore terminale si trasforma nel criminale piu' pericoloso del Southwest per la sua famiglia.",o:["Ozark","Weeds","Breaking Bad","Narcos: Mexico"],a:2},
+    {q:"Un gruppo di adolescenti con poteri gioca a D&D mentre un mostro extradimensionale rapisce i loro amici.",o:["It","The OA","Dark","Stranger Things"],a:3},
+    {q:"Un uomo con la forza di un dio si annoia perche' vince ogni battaglia con un pugno solo.",o:["Naruto","Dragon Ball","One Punch Man","Mob Psycho 100"],a:2},
   ],
   emoji: [
-    {q:"🦇 🤑 🦸 🌃",o:["Superman","Batman","Iron Man","Black Panther"],a:1},
-    {q:"⚗️ 💊 🚐 💀",o:["Narcos","Ozark","Breaking Bad","Weeds"],a:2},
-    {q:"🧙‍♂️ 🏫 ⚡ 🦉",o:["Il Signore degli Anelli","Percy Jackson","Harry Potter","Narnia"],a:2},
-    {q:"🌌 ⚔️ 👴🟢 🚀",o:["Star Trek","Star Wars","Dune","The Expanse"],a:1},
-    {q:"🦕 🏝️ 🧬 😱",o:["King Kong","Jurassic Park","The Lost World","Avatar"],a:1},
-    {q:"👸 ❄️ ☃️ 🎵",o:["Cenerentola","Frozen","La Bella e la Bestia","Biancaneve"],a:1},
-    {q:"🕷️ 🏙️ 📸 🎓",o:["Batman","Daredevil","Spider-Man","Venom"],a:2},
-    {q:"🐉 🔥 👸 ⚔️ 🐺",o:["Il Signore degli Anelli","Eragon","Game of Thrones","Dracarys"],a:2},
-    {q:"🤖 🍭 🌍 💚",o:["Transformers","WALL-E","Robot Story","Baymax"],a:1},
-    {q:"👊 💪 🦸 😐 🌞",o:["Superman","Goku","One Punch Man","Hulk"],a:2},
-    {q:"🧟 🔫 🏠 🌲 😰",o:["28 Days Later","The Walking Dead","World War Z","Resident Evil"],a:1},
-    {q:"🎮 👦 ♟️ 💀 🏆",o:["Squid Game","Hunger Games","Battle Royale","The Platform"],a:0},
+    {q:"⚗️ 🧪 💊 🚐 💨",o:["Narcos","Ozark","Breaking Bad","Weeds"],a:2},
+    {q:"🦊 🌸 🗡️ 🔥 👹",o:["Demon Slayer","Naruto","InuYasha","Bleach"],a:0},
+    {q:"🎮 🦑 💰 💀 🇰🇷",o:["Alice in Borderland","Battle Royale","Squid Game","The Platform"],a:2},
+    {q:"🃏 😈 🌃 🤡 🔪",o:["The Dark Knight","Joker","Batman","Suicide Squad"],a:0},
+    {q:"🏹 👧 🌲 🎪 🔥",o:["Divergent","The Maze Runner","Hunger Games","Battle Royale"],a:2},
+    {q:"👁️ 💍 🏔️ 🧙 🌋",o:["Harry Potter","The Hobbit","Il Signore degli Anelli","Eragon"],a:2},
+    {q:"🚀 🪐 👨‍👧 ⌚ 🌽",o:["Gravity","The Martian","Interstellar","Ad Astra"],a:2},
+    {q:"🧟 🔫 🏠 🌿 🍄",o:["28 Days Later","The Last of Us","The Walking Dead","Resident Evil"],a:1},
+    {q:"🐉 ⚡ 👶 🌍 💪",o:["Dragon Ball","Naruto","One Piece","My Hero Academia"],a:0},
+    {q:"🕵️ 🎩 🚂 🔍 💣",o:["Sherlock Holmes","Knives Out","Murder on the Orient Express","Peaky Blinders"],a:2},
+    {q:"🌊 🦈 🏖️ 😱 🩸",o:["Jaws","The Beach","Point Break","Open Water"],a:0},
+    {q:"🤖 👦 🌊 🏝️ 🌱",o:["Neon Genesis Evangelion","WALL-E","Nausicaa","Laputa: Castle in the Sky"],a:3},
   ],
   citazione: [
-    {q:"\"Che la Forza sia con te.\"",o:["Star Trek","Star Wars","Dune","Guardians of the Galaxy"],a:1},
-    {q:"\"Sono Iron Man.\"",o:["Batman","Thor","Iron Man","Captain America"],a:2},
-    {q:"\"Non si passa!\"",o:["Harry Potter","Il Signore degli Anelli","Narnia","Game of Thrones"],a:1},
-    {q:"\"Io sono il Presidente degli Stati Uniti e sono qui per salvare il mondo.\"... No aspetta. \"Hasta la vista, baby.\"",o:["Rambo","Terminator 2","RoboCop","Die Hard"],a:1},
-    {q:"\"Con un grande potere derivano grandi responsabilita'.\"",o:["Batman","Superman","Spider-Man","Daredevil"],a:2},
-    {q:"\"Winter is coming.\"",o:["The Witcher","Lord of the Rings","Game of Thrones","Vikings"],a:2},
-    {q:"\"Wakanda forever.\"",o:["Black Panther","Avengers","Thor","Captain America"],a:0},
-    {q:"\"Devo andare, mio pianeta ha bisogno di me.\"... No aspetta. \"Sono sempre stato bravo in matematica.\" — Breaking Bad",o:["Walter White","Jesse Pinkman","Saul Goodman","Skyler White"],a:0},
-    {q:"\"Plus Ultra!\"",o:["One Punch Man","Naruto","My Hero Academia","Dragon Ball"],a:2},
+    {q:"\"Non sono in pericolo, Skyler. IO sono il pericolo.\"",o:["Tony Soprano","Walter White","Gustavo Fring","Jimmy McNulty"],a:1},
+    {q:"\"La gente normale ignora cio' che non capisce. Ma io no.\" — Death Note",o:["Light Yagami","L Lawliet","Near","Mello"],a:0},
+    {q:"\"Omae wa mou shindeiru.\" Da quale anime?",o:["Dragon Ball Z","Fist of the North Star","Berserk","JoJo's Bizarre Adventure"],a:1},
+    {q:"\"Why so serious?\" — in quale film?",o:["Joker (2019)","Batman (1989)","The Dark Knight","Batman Forever"],a:2},
+    {q:"\"Sono la tempesta che si avvicina.\" Da quale serie?",o:["Breaking Bad","Peaky Blinders","The Wire","Sons of Anarchy"],a:1},
+    {q:"\"È pericoloso andare da soli. Prendi questo!\" — da quale franchise?",o:["Final Fantasy","Zelda","Pokemon","Dark Souls"],a:1},
+    {q:"\"It's over Anakin, I have the high ground.\" — in quale episodio di Star Wars?",o:["Episode II","Episode III","Episode VI","Episode I"],a:1},
+    {q:"\"Un uomo puo' cambiare il suo destino?\" — da quale film Pixar?",o:["Up","Brave","Coco","Soul"],a:1},
+    {q:"\"Plus Ultra!\" — da quale anime?",o:["One Punch Man","Naruto","My Hero Academia","Dragon Ball"],a:2},
     {q:"\"Il mio nome e' Inigo Montoya. Hai ucciso mio padre. Preparati a morire.\"",o:["Gladiator","The Princess Bride","Zorro","Hamlet"],a:1},
   ],
 };
@@ -670,7 +675,7 @@ async function revealAnswer(answers){
 }
 
 async function showLeaderboard(deltas){
-  // Refresh players
+  // Always re-read fresh scores from Firebase after update
   const snap = await get(ref(db,`rooms/${roomCode}/players`));
   players = snap.val() || {};
 
@@ -699,23 +704,29 @@ async function showLeaderboard(deltas){
 
   await update(ref(db,`rooms/${roomCode}/game`),{status:'leaderboard'});
 
-  // Check elimination after delay
-  setTimeout(()=>checkElimination(active), 2500);
+  // Wait then check elimination with FRESH data
+  setTimeout(()=>checkElimination(), 2500);
 }
 
-async function checkElimination(active){
+async function checkElimination(){
+  // Always re-read from Firebase — never trust cached players object
+  const snap = await get(ref(db,`rooms/${roomCode}/players`));
+  players = snap.val() || {};
+  const active = Object.entries(players).filter(([,p])=>!p.eliminated);
+  active.sort(([,a],[,b])=>(b.score||0)-(a.score||0));
+
   if(active.length <= 1){
-    // Game over
     const winner = active[0];
     if(winner) showWinner(winner[1]);
     return;
   }
 
-  const minScore = Math.min(...active.map(([,p])=>p.score||0));
+  const scores = active.map(([,p])=>p.score||0);
+  const minScore = Math.min(...scores);
   const losers = active.filter(([,p])=>(p.score||0)===minScore);
 
-  if(losers.length === 1 && active.length > 2){
-    // Eliminate last place
+  // Eliminate if there is exactly one last place
+  if(losers.length === 1){
     const [loserPid, loserP] = losers[0];
     document.getElementById(`lb-${loserPid}`)?.classList.add('loser');
 
@@ -726,7 +737,6 @@ async function checkElimination(active){
 
       await update(ref(db,`rooms/${roomCode}/players/${loserPid}`),{eliminated:true});
 
-      // Check if only 1 remains
       const remaining = active.filter(([pid])=>pid!==loserPid);
       if(remaining.length === 1){
         setTimeout(()=>showWinner(remaining[0][1]), 2000);
@@ -735,9 +745,9 @@ async function checkElimination(active){
       }
     }, 800);
   } else {
-    // No elimination (tie at bottom)
+    // Tie at the bottom — no elimination
     const banner = document.getElementById('eliminated-banner');
-    banner.innerHTML = `🤝 Pareggio! Nessuno eliminato questo round`;
+    banner.innerHTML = `🤝 Pareggio in ultima posizione! Nessuno eliminato`;
     banner.style.display = 'block';
     setTimeout(()=>nextRound(), 3000);
   }
